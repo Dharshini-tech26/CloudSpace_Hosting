@@ -3,6 +3,7 @@ import os
 import re
 import uuid
 import sqlite3
+import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from datetime import datetime
@@ -13,10 +14,22 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent
-UPLOAD_DIR = BASE_DIR / "uploads"
-DB_PATH = BASE_DIR / "cloudspace.db"
 
-UPLOAD_DIR.mkdir(exist_ok=True)
+if os.environ.get("STORAGE_DIR"):
+    RUNTIME_DIR = Path(os.environ["STORAGE_DIR"])
+elif (
+    os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    or os.environ.get("VERCEL")
+    or str(BASE_DIR).startswith("/var/task")
+):
+    RUNTIME_DIR = Path(tempfile.gettempdir()) / "cloudspace"
+else:
+    RUNTIME_DIR = BASE_DIR
+
+UPLOAD_DIR = RUNTIME_DIR / "uploads"
+DB_PATH = RUNTIME_DIR / "cloudspace.db"
+
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "local-demo-secret")
@@ -50,6 +63,9 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
+
+
+init_db()
 
 
 def extract_website(zip_file, destination):
@@ -223,5 +239,4 @@ def site_files(site_id, filename):
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=False, host="127.0.0.1", port=5000)

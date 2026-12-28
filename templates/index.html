@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSpace | Website Hosting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="brand">☁ CLOUDSPACE</div>
+    <span>Static Website Hosting Platform</span>
+</header>
+
+<main>
+    <section class="hero">
+        <p class="tag">SIMPLE CLOUD HOSTING</p>
+        <h1>Host Your Website <span>In The Cloud</span></h1>
+        <p class="intro">
+            Upload your website files, publish your project,
+            and get a unique link to share with everyone.
+        </p>
+
+        <div class="upload-card">
+            <h2>Publish Your Website</h2>
+            <p>Enter a name and upload your website as a ZIP file.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <label for="site_name">Website Name</label>
+                <input
+                    type="text"
+                    id="site_name"
+                    name="site_name"
+                    placeholder="My Portfolio"
+                    maxlength="40"
+                    required
+                >
+
+                <label for="website_zip">Upload Website ZIP</label>
+                <input
+                    type="file"
+                    id="website_zip"
+                    name="website_zip"
+                    accept=".zip"
+                    required
+                >
+
+                <small>ZIP must contain index.html in its main folder. Maximum upload size: 10 MB.</small>
+
+                <button type="submit">☁ Publish Website</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="websites">
+        <h2>My Published Websites</h2>
+        <p>Your uploaded websites appear here.</p>
+
+        {% if websites %}
+            <div class="website-grid">
+                {% for site in websites %}
+                    <article class="site-card">
+                        <div class="site-icon">🌐</div>
+                        <h3>{{ site.name }}</h3>
+                        <p>Published: {{ site.created_at }}</p>
+                        <a
+                            href="{{ url_for('view_site', site_id=site.id) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >Visit Website ↗</a>
+                        <div class="site-url">
+                            {{ request.host_url }}site/{{ site.id }}/
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                <span>📂</span>
+                <p>No websites published yet. Upload your first website!</p>
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer>
+    <p>CloudSpace – Cloud-Based Static Website Hosting</p>
+    <p>Built with HTML, CSS, JavaScript, Python and Flask</p>
+</footer>
+
+</body>
+</html>
